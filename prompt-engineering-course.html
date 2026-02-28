@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Engineering Mastery</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --bg: #0c0c0f;
+    --surface: #14141a;
+    --surface2: #1c1c26;
+    --border: #2a2a3a;
+    --accent: #f0c040;
+    --accent2: #e05c5c;
+    --accent3: #5cb8f0;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --beginner: #5cb8f0;
+    --intermediate: #f0c040;
+    --advanced: #e05c5c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', serif;
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* HEADER */
+  header {
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(240,192,64,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--accent); }
+  .header-sub {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 600px;
+    font-style: italic;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  .nav-btn.beginner { --c: var(--beginner); }
+  .nav-btn.intermediate { --c: var(--intermediate); }
+  .nav-btn.advanced { --c: var(--advanced); }
+  .nav-btn.beginner.active { background: var(--beginner); border-color: var(--beginner); }
+  .nav-btn.intermediate.active { background: var(--intermediate); border-color: var(--intermediate); }
+  .nav-btn.advanced.active { background: var(--advanced); border-color: var(--advanced); }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 40px; }
+
+  /* LESSON */
+  .lesson { display: none; }
+  .lesson.active { display: block; }
+
+  .level-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 3px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .badge-beginner { background: rgba(92,184,240,0.15); color: var(--beginner); }
+  .badge-intermediate { background: rgba(240,192,64,0.15); color: var(--intermediate); }
+  .badge-advanced { background: rgba(224,92,92,0.15); color: var(--advanced); }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .lesson-intro {
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 32px;
+    font-size: 1.05rem;
+    border-left: 2px solid var(--border);
+    padding-left: 16px;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 32px 0 12px;
+    color: var(--accent);
+  }
+  p { margin-bottom: 14px; }
+
+  /* CONCEPT BOX */
+  .concept-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .concept-box.highlight {
+    border-color: var(--accent);
+    background: rgba(240,192,64,0.04);
+  }
+  .concept-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  /* CODE */
+  .code-block {
+    background: #0a0a0e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 12px 0;
+    white-space: pre-wrap;
+    color: #d4d4f0;
+    position: relative;
+  }
+  .code-block .label {
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .code-block.good { border-left: 3px solid #5cb85c; }
+  .code-block.bad { border-left: 3px solid var(--accent2); }
+  .code-block.neutral { border-left: 3px solid var(--accent3); }
+
+  /* COMPARISON */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  @media (max-width: 600px) { .compare { grid-template-columns: 1fr; } }
+  .compare-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .compare-label.good { color: #5cb85c; }
+  .compare-label.bad { color: var(--accent2); }
+
+  /* TIP */
+  .tip {
+    background: rgba(92,184,240,0.07);
+    border: 1px solid rgba(92,184,240,0.25);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 0.95rem;
+  }
+  .tip::before {
+    content: '💡 TIP: ';
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--accent3);
+    font-style: normal;
+  }
+  .warning {
+    background: rgba(224,92,92,0.07);
+    border: 1px solid rgba(224,92,92,0.25);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 0.95rem;
+  }
+  .warning::before {
+    content: '⚠ NOTE: ';
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--accent2);
+  }
+
+  /* EXERCISE */
+  .exercise {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 32px 0;
+  }
+  .exercise-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .exercise-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .exercise-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .task {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 16px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+    border-left: 3px solid var(--accent);
+  }
+
+  textarea {
+    width: 100%;
+    background: #0a0a0e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    resize: vertical;
+    min-height: 120px;
+    transition: border-color 0.2s;
+    margin: 10px 0;
+    line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+
+  .run-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .run-btn:hover { background: #d4a830; transform: translateY(-1px); }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .response-area {
+    margin-top: 16px;
+    background: #0a0a0e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 60px;
+    white-space: pre-wrap;
+    display: none;
+  }
+  .response-area.visible { display: block; }
+  .response-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .loading { color: var(--muted); font-style: italic; font-size: 13px; }
+
+  /* HINT */
+  .hint-toggle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .hint-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .hint-content {
+    display: none;
+    background: rgba(240,192,64,0.05);
+    border: 1px dashed rgba(240,192,64,0.3);
+    border-radius: 6px;
+    padding: 14px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: #c8c870;
+  }
+  .hint-content.visible { display: block; }
+
+  /* PROGRESS */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--border);
+    z-index: 100;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s;
+  }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th { background: var(--surface2); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; padding: 10px 14px; text-align: left; color: var(--muted); border: 1px solid var(--border); }
+  td { padding: 10px 14px; border: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: var(--surface); }
+
+  /* FORMULA */
+  .formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  /* SECTION DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 36px 0;
+  }
+
+  /* NAV ARROWS */
+  .lesson-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 5px;
+    transition: all 0.2s;
+  }
+  .nav-arrow:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+  .lesson-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<header>
+  <div class="header-label">Complete Course</div>
+  <h1>Prompt<br><span>Engineering</span></h1>
+  <p class="header-sub">From first principles to advanced techniques — with live AI exercises powered by Claude.</p>
+</header>
+
+<nav>
+  <button class="nav-btn beginner active" onclick="showLesson(0)">01 · What is Prompting</button>
+  <button class="nav-btn beginner" onclick="showLesson(1)">02 · Clarity & Specificity</button>
+  <button class="nav-btn beginner" onclick="showLesson(2)">03 · Role & Context</button>
+  <button class="nav-btn intermediate" onclick="showLesson(3)">04 · Few-Shot Examples</button>
+  <button class="nav-btn intermediate" onclick="showLesson(4)">05 · Chain of Thought</button>
+  <button class="nav-btn intermediate" onclick="showLesson(5)">06 · Output Formatting</button>
+  <button class="nav-btn advanced" onclick="showLesson(6)">07 · System Prompts</button>
+  <button class="nav-btn advanced" onclick="showLesson(7)">08 · Advanced Techniques</button>
+  <button class="nav-btn advanced" onclick="showLesson(8)">09 · Prompt Debugging</button>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════ LESSON 0 ═══ -->
+<div class="lesson active" id="lesson-0">
+  <div class="level-badge badge-beginner">Beginner · Lesson 1 of 9</div>
+  <h2>What Is a Prompt?</h2>
+  <p class="lesson-intro">Everything starts here. A prompt is your instruction to an AI. The quality of your output is almost entirely determined by the quality of your input.</p>
+
+  <p>A <strong>prompt</strong> is any text you send to an AI model to get a response. But prompts are more than just questions — they're the primary lever you have to shape what the AI does, how it thinks, and what format it responds in.</p>
+
+  <div class="concept-box highlight">
+    <div class="concept-title">The Core Insight</div>
+    <p>AI models don't "know what you mean" — they predict the most statistically likely continuation of your text. When your prompt is vague, the model fills in gaps with assumptions. When it's precise, you get precise results.</p>
+  </div>
+
+  <h3>Anatomy of a Prompt</h3>
+  <p>Most good prompts contain some combination of these elements:</p>
+  <table>
+    <tr><th>Element</th><th>What it does</th><th>Example</th></tr>
+    <tr><td><strong>Task</strong></td><td>What to do</td><td>"Summarize this article"</td></tr>
+    <tr><td><strong>Context</strong></td><td>Background info</td><td>"I'm a marketing manager writing for non-technical readers"</td></tr>
+    <tr><td><strong>Format</strong></td><td>How to respond</td><td>"In 3 bullet points"</td></tr>
+    <tr><td><strong>Constraints</strong></td><td>Limits or rules</td><td>"Under 100 words, no jargon"</td></tr>
+    <tr><td><strong>Persona</strong></td><td>Who to act as</td><td>"Act as a friendly teacher"</td></tr>
+    <tr><td><strong>Examples</strong></td><td>Show what you want</td><td>"Like this: ..."</td></tr>
+  </table>
+
+  <h3>The Vague vs. Specific Spectrum</h3>
+  <div class="compare">
+    <div>
+      <div class="compare-label bad">❌ VAGUE PROMPT</div>
+      <div class="code-block bad">Tell me about marketing.</div>
+    </div>
+    <div>
+      <div class="compare-label good">✅ SPECIFIC PROMPT</div>
+      <div class="code-block good">Give me 5 low-budget marketing tactics for a new coffee shop targeting college students. Keep each tip under 30 words.</div>
+    </div>
+  </div>
+
+  <div class="tip">The more context you give, the better the AI can tailor its response. You can't "over-explain" your situation to an AI.</div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 01</span>
+      <span class="exercise-title">Your First Prompt</span>
+    </div>
+    <div class="task">
+      Ask Claude something about your work or life — but write it <em>twice</em>: once vaguely, once with full context. Notice the difference in responses.
+    </div>
+    <p style="font-size:13px; color: var(--muted); margin-bottom: 6px;">Write a specific, context-rich prompt below:</p>
+    <textarea id="ex0-input" placeholder="Example: I'm a software developer with 3 years of experience, switching to product management. Give me 3 specific things I should do in my first 30 days as a junior PM at a 50-person startup."></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex0')">▶ Run Prompt</button>
+    <button class="hint-toggle" onclick="toggleHint('hint0')">Show Hint</button>
+    <div class="hint-content" id="hint0">Include: your role, your goal, any constraints (audience, length, tone), and specific details about the situation.</div>
+    <div class="response-area" id="ex0-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex0-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" disabled>← Previous</button>
+    <span class="lesson-counter">1 / 9</span>
+    <button class="nav-arrow" onclick="showLesson(1)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LESSON 1 ═══ -->
+<div class="lesson" id="lesson-1">
+  <div class="level-badge badge-beginner">Beginner · Lesson 2 of 9</div>
+  <h2>Clarity & Specificity</h2>
+  <p class="lesson-intro">The single biggest upgrade you can make: be specific. Ambiguous words are the enemy of good outputs.</p>
+
+  <p>Words like "good," "short," "professional," "simple," and "creative" mean different things to different people — and to AI models. The model will make a guess, and it's often wrong.</p>
+
+  <h3>Replace Vague Words With Measurable Ones</h3>
+  <table>
+    <tr><th>Vague</th><th>Specific</th></tr>
+    <tr><td>"Make it short"</td><td>"Under 50 words"</td></tr>
+    <tr><td>"Write professionally"</td><td>"Use formal tone, no contractions, suitable for a C-suite audience"</td></tr>
+    <tr><td>"Be creative"</td><td>"Use an unexpected analogy from nature or sports"</td></tr>
+    <tr><td>"Explain simply"</td><td>"Explain as if to a curious 12-year-old with no technical background"</td></tr>
+    <tr><td>"Give me some ideas"</td><td>"Give me exactly 7 ideas, ranked from easiest to hardest to implement"</td></tr>
+  </table>
+
+  <h3>The "Who Is Reading This?" Test</h3>
+  <p>Before you send a prompt, ask: <em>who is the audience for this response?</em> Specifying the reader dramatically improves relevance.</p>
+
+  <div class="compare">
+    <div>
+      <div class="compare-label bad">❌ NO AUDIENCE</div>
+      <div class="code-block bad">Explain blockchain technology.</div>
+    </div>
+    <div>
+      <div class="compare-label good">✅ WITH AUDIENCE</div>
+      <div class="code-block good">Explain blockchain technology to a 60-year-old retired banker who understands traditional finance but has never used a computer for anything beyond email.</div>
+    </div>
+  </div>
+
+  <h3>Use Positive Instructions, Not Just Negative Ones</h3>
+  <p>Telling the AI what <em>not</em> to do is less effective than telling it what <em>to</em> do.</p>
+  <div class="compare">
+    <div>
+      <div class="compare-label bad">❌ NEGATIVE ONLY</div>
+      <div class="code-block bad">Don't be too technical. Don't use jargon. Don't write too much.</div>
+    </div>
+    <div>
+      <div class="compare-label good">✅ POSITIVE FRAMING</div>
+      <div class="code-block good">Use plain conversational language. Define any technical terms you use. Keep the response to 150 words.</div>
+    </div>
+  </div>
+
+  <div class="tip">Constraints are your friend. The more specific your boundaries, the more focused and useful the output.</div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 02</span>
+      <span class="exercise-title">The Precision Rewrite</span>
+    </div>
+    <div class="task">
+      Take this vague prompt and rewrite it to be ultra-specific. Then run it and see how much better the output is.<br><br>
+      <strong>Original:</strong> "Write something about time management."
+    </div>
+    <textarea id="ex1-input" placeholder="Rewrite the prompt with: specific word count, target audience, tone, format (list vs prose), and one concrete constraint like 'focus only on mornings' or 'for remote workers'..."></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex1')">▶ Run Your Rewrite</button>
+    <button class="hint-toggle" onclick="toggleHint('hint1')">Show Hint</button>
+    <div class="hint-content" id="hint1">Try: "Write a 200-word guide on morning time management for a parent with two young kids who works from home. Use a bulleted list. Be practical and specific — no generic advice like 'wake up early'."</div>
+    <div class="response-area" id="ex1-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex1-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" onclick="showLesson(0)">← Previous</button>
+    <span class="lesson-counter">2 / 9</span>
+    <button class="nav-arrow" onclick="showLesson(2)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LESSON 2 ═══ -->
+<div class="lesson" id="lesson-2">
+  <div class="level-badge badge-beginner">Beginner · Lesson 3 of 9</div>
+  <h2>Role & Context Setting</h2>
+  <p class="lesson-intro">Tell the AI who to be, and what situation it's in. This is one of the highest-leverage techniques available.</p>
+
+  <p>AI models can adopt personas, expertise levels, and communication styles. By explicitly setting a role, you're telling the model which "mode" of knowledge and tone to activate.</p>
+
+  <h3>The Role Prompt Formula</h3>
+  <div class="formula">You are a [ROLE] with [EXPERIENCE/EXPERTISE]. [Context about situation]. [Task].</div>
+
+  <div class="concept-box">
+    <div class="concept-title">Why Roles Work</div>
+    <p>When you say "You are an expert nutritionist," the model draws on everything in its training associated with how expert nutritionists think, communicate, and prioritize information. It's not magic — it's activating a particular pattern of knowledge and style.</p>
+  </div>
+
+  <h3>Examples of Effective Role-Setting</h3>
+  <div class="code-block neutral">You are a senior UX designer with 10 years of experience at fintech companies. I'm building a savings app for Gen Z users. Review this onboarding flow and tell me what's confusing about it.</div>
+
+  <div class="code-block neutral">You are a no-nonsense editor at a major newspaper. You don't sugarcoat feedback. Here is a draft of my article. Give me your honest editorial assessment in bullet points.</div>
+
+  <div class="code-block neutral">You are a Socratic tutor. You never give direct answers — you only ask questions that guide the student to the answer themselves. I'm learning linear algebra.</div>
+
+  <h3>Context Is the Other Half</h3>
+  <p>Even without a role, providing rich context about <em>your</em> situation transforms results:</p>
+  <div class="code-block neutral">I'm a first-time founder, 28 years old, raised $500K pre-seed for a B2B SaaS tool for HR teams. I have no marketing budget and a team of 2 engineers. I need to get my first 10 paying customers in 60 days. What's my playbook?</div>
+
+  <div class="warning">Avoid vague roles like "You are an expert." Expert at what? Be specific: "You are an expert in conversion rate optimization for e-commerce sites with under 10,000 monthly visitors."</div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 03</span>
+      <span class="exercise-title">Build a Role Prompt</span>
+    </div>
+    <div class="task">
+      Pick a real problem you're facing — at work, in learning, or in life. Write a role prompt that gives Claude a specific persona AND rich context about your situation, then ask your real question.
+    </div>
+    <textarea id="ex2-input" placeholder="You are a [specific role] with [specific expertise]. My situation: [context]. My question: [task]..."></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex2')">▶ Run Role Prompt</button>
+    <button class="hint-toggle" onclick="toggleHint('hint2')">Show Hint</button>
+    <div class="hint-content" id="hint2">Real example: "You are a career coach who specializes in mid-career transitions into tech for non-technical professionals. I'm a 34-year-old teacher with 8 years of experience who wants to move into instructional design or edtech. I have no coding skills but I'm great at writing and curriculum. What's a realistic 6-month plan?"</div>
+    <div class="response-area" id="ex2-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex2-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" onclick="showLesson(1)">← Previous</button>
+    <span class="lesson-counter">3 / 9</span>
+    <button class="nav-arrow" onclick="showLesson(3)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LESSON 3 ═══ -->
+<div class="lesson" id="lesson-3">
+  <div class="level-badge badge-intermediate">Intermediate · Lesson 4 of 9</div>
+  <h2>Few-Shot Prompting</h2>
+  <p class="lesson-intro">Show the model what you want instead of just telling it. Examples are worth a thousand instructions.</p>
+
+  <p><strong>Few-shot prompting</strong> means providing examples of the input/output pattern you want before asking the model to do it. The model learns your pattern and replicates it.</p>
+
+  <div class="concept-box highlight">
+    <div class="concept-title">Why Examples Beat Instructions</div>
+    <p>It's much easier to show someone a style, tone, or format than to describe it. "Write like this example" works better than "write with a conversational but slightly formal tone with short paragraphs and no fluff."</p>
+  </div>
+
+  <h3>Zero-Shot vs. Few-Shot</h3>
+  <table>
+    <tr><th>Type</th><th>What it is</th><th>When to use</th></tr>
+    <tr><td><strong>Zero-shot</strong></td><td>No examples, just instruction</td><td>Simple, well-defined tasks</td></tr>
+    <tr><td><strong>One-shot</strong></td><td>One example</td><td>When you have a clear template</td></tr>
+    <tr><td><strong>Few-shot</strong></td><td>2–5 examples</td><td>Complex patterns, specific styles</td></tr>
+  </table>
+
+  <h3>Few-Shot Structure</h3>
+  <div class="code-block neutral">Convert customer feedback into a one-line category label.
+
+Input: "The app kept crashing whenever I tried to upload a photo"
+Output: Bug report – photo upload
+
+Input: "I wish I could change the font size, it's too small for me"
+Output: Feature request – accessibility
+
+Input: "This is by far the best budgeting app I've ever used"
+Output: Positive review – general praise
+
+Input: "Why does it take 3 clicks to get to my account settings?"
+Output: [YOU WANT THE MODEL TO COMPLETE THIS]</div>
+
+  <div class="tip">Your examples define the "contract." If your examples are inconsistent, the model will be inconsistent too. Keep them parallel in structure.</div>
+
+  <h3>Using Examples to Set Tone & Style</h3>
+  <div class="code-block neutral">Write product descriptions in this exact style:
+
+Example 1: 
+Product: Ceramic mug
+Description: Built for the slow morning. Thick walls, holds heat, heavy enough to feel intentional.
+
+Example 2:
+Product: Leather notebook  
+Description: No lines, no rules. Just pages that smell like potential.
+
+Now write one for:
+Product: Mechanical keyboard</div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 04</span>
+      <span class="exercise-title">Build a Few-Shot Template</span>
+    </div>
+    <div class="task">
+      Choose a transformation task (e.g., rewriting sentences in a specific style, classifying items, summarizing in a certain format). Write 2–3 examples, then add a new input for the model to complete.
+    </div>
+    <textarea id="ex3-input" placeholder="Example format:
+Task: [describe what you want]
+
+Input: [example 1 input]
+Output: [example 1 output]
+
+Input: [example 2 input]
+Output: [example 2 output]
+
+Input: [your new input]
+Output:" style="min-height: 200px;"></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex3')">▶ Run Few-Shot Prompt</button>
+    <button class="hint-toggle" onclick="toggleHint('hint3')">Show Hint</button>
+    <div class="hint-content" id="hint3">Idea: Convert formal email sentences into casual Slack messages. Show 2 examples, then add a new formal sentence and let Claude complete it.</div>
+    <div class="response-area" id="ex3-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex3-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" onclick="showLesson(2)">← Previous</button>
+    <span class="lesson-counter">4 / 9</span>
+    <button class="nav-arrow" onclick="showLesson(4)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LESSON 4 ═══ -->
+<div class="lesson" id="lesson-4">
+  <div class="level-badge badge-intermediate">Intermediate · Lesson 5 of 9</div>
+  <h2>Chain of Thought</h2>
+  <p class="lesson-intro">For complex problems, don't ask for the answer — ask the model to think out loud. You'll get dramatically better results.</p>
+
+  <p><strong>Chain of Thought (CoT)</strong> prompting asks the model to reason step-by-step before giving a final answer. This technique was discovered to dramatically improve accuracy on reasoning tasks — because it forces the model to "work through" the problem rather than jump to a conclusion.</p>
+
+  <h3>The Simple Trigger</h3>
+  <p>Just add phrases like these to the end of your prompt:</p>
+  <div class="code-block neutral">...Think step by step.
+...Let's work through this carefully.
+...Reason through this before giving your final answer.
+...Show your reasoning, then conclude.</div>
+
+  <div class="compare">
+    <div>
+      <div class="compare-label bad">❌ WITHOUT COT</div>
+      <div class="code-block bad">A store sells 3 items: a book for $12, a pen for $3, and a notebook for $8. A customer buys 2 books, 3 pens, and 1 notebook. What's the total cost?</div>
+    </div>
+    <div>
+      <div class="compare-label good">✅ WITH COT</div>
+      <div class="code-block good">A store sells 3 items: a book for $12, a pen for $3, and a notebook for $8. A customer buys 2 books, 3 pens, and 1 notebook. What's the total cost? Think step by step.</div>
+    </div>
+  </div>
+
+  <h3>CoT for Non-Math Tasks</h3>
+  <p>CoT isn't just for math — it improves any task involving logic, tradeoffs, or multi-step reasoning:</p>
+  <div class="code-block neutral">I need to decide between two job offers. 
+Offer A: $95K salary, fully remote, stable company, boring work.
+Offer B: $80K salary, in-office 3 days/week, early-stage startup, exciting product.
+
+I value career growth and learning more than stability right now. I have a 1-hour commute each way.
+
+Analyze the tradeoffs step by step, considering my priorities, then give your recommendation.</div>
+
+  <h3>The "Think Then Answer" Format</h3>
+  <p>For maximum control, explicitly separate reasoning from output:</p>
+  <div class="code-block neutral">First, think through the problem in a <thinking> section.
+Then give your final answer in an <answer> section.
+
+Question: Should a new freelance designer charge hourly or project-based rates?</div>
+
+  <div class="tip">CoT prompts are longer and cost more tokens, but the accuracy improvement is often worth it — especially for decisions, analysis, and anything where being wrong has consequences.</div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 05</span>
+      <span class="exercise-title">Chain of Thought Decision</span>
+    </div>
+    <div class="task">
+      Describe a real decision or problem you're working through. Ask Claude to reason step by step before giving a recommendation.
+    </div>
+    <textarea id="ex4-input" placeholder="Describe your decision or problem clearly, including relevant constraints and what you value most. End with: 'Think through this step by step before giving your final recommendation.'"></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex4')">▶ Run CoT Prompt</button>
+    <button class="hint-toggle" onclick="toggleHint('hint4')">Show Hint</button>
+    <div class="hint-content" id="hint4">Try a tech stack decision, a content strategy choice, a business model question, or a personal career/life decision. The key is that there are multiple factors to weigh.</div>
+    <div class="response-area" id="ex4-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex4-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" onclick="showLesson(3)">← Previous</button>
+    <span class="lesson-counter">5 / 9</span>
+    <button class="nav-arrow" onclick="showLesson(5)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LESSON 5 ═══ -->
+<div class="lesson" id="lesson-5">
+  <div class="level-badge badge-intermediate">Intermediate · Lesson 6 of 9</div>
+  <h2>Output Formatting</h2>
+  <p class="lesson-intro">The best answer in the wrong format is still a bad answer. Learn to control exactly what Claude gives you.</p>
+
+  <p>You can precisely control structure, length, format, and presentation. This is critical when you need outputs that plug into workflows, documents, code, or other systems.</p>
+
+  <h3>Format Options at Your Disposal</h3>
+  <table>
+    <tr><th>Format Type</th><th>How to Ask</th></tr>
+    <tr><td>Markdown (headers, lists)</td><td>"Format your response using markdown with clear section headers"</td></tr>
+    <tr><td>JSON / structured data</td><td>"Return your answer as a JSON object with keys: name, summary, pros, cons"</td></tr>
+    <tr><td>Table</td><td>"Present your findings in a comparison table with columns for X, Y, Z"</td></tr>
+    <tr><td>Numbered steps</td><td>"List the steps as a numbered process"</td></tr>
+    <tr><td>Plain prose</td><td>"Write in flowing prose, no bullet points or headers"</td></tr>
+    <tr><td>Code</td><td>"Return only the code, no explanation. Use Python 3.10+"</td></tr>
+    <tr><td>Word limit</td><td>"Respond in exactly 3 sentences" or "Under 200 words"</td></tr>
+  </table>
+
+  <h3>Requesting Structured JSON Output</h3>
+  <div class="code-block neutral">Extract the key information from this job posting and return it as JSON with these exact keys:
+- job_title
+- company
+- required_experience_years (number)
+- top_3_skills (array of strings)
+- remote (boolean)
+- salary_range (string or null if not mentioned)
+
+Job posting: [PASTE TEXT HERE]
+
+Return only the JSON, no other text.</div>
+
+  <h3>Controlling Length Precisely</h3>
+  <div class="code-block neutral">Summarize the following article. Requirements:
+- Exactly 3 paragraphs
+- Each paragraph: 2-3 sentences  
+- First paragraph: main argument
+- Second paragraph: key evidence
+- Third paragraph: implications</div>
+
+  <div class="tip">If you need the output to feed into another tool or system, specify the format like you're writing a technical spec. "No extra text" and "only return X" are powerful constraints.</div>
+
+  <div class="warning">If Claude keeps adding caveats or disclaimers you don't want, explicitly say: "Do not add any disclaimers, caveats, or notes at the end."</div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 06</span>
+      <span class="exercise-title">Format Engineering</span>
+    </div>
+    <div class="task">
+      Write a prompt that asks Claude to produce output in a very specific, structured format. Think about how this output could be used in a real workflow (copy-pasting into a doc, parsing as data, etc.).
+    </div>
+    <textarea id="ex5-input" placeholder="Ideas: Ask Claude to turn a topic into a structured lesson plan (JSON), create a 3-column comparison table, generate a weekly schedule in a specific format, or extract structured data from text you provide..."></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex5')">▶ Run Format Prompt</button>
+    <button class="hint-toggle" onclick="toggleHint('hint5')">Show Hint</button>
+    <div class="hint-content" id="hint5">Try: "Create a weekly content calendar for a personal finance Instagram account. Format it as a table with columns: Day, Content Type (reel/post/story), Topic, Hook (first line), CTA. Cover Monday–Friday."</div>
+    <div class="response-area" id="ex5-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex5-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" onclick="showLesson(4)">← Previous</button>
+    <span class="lesson-counter">6 / 9</span>
+    <button class="nav-arrow" onclick="showLesson(6)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LESSON 6 ═══ -->
+<div class="lesson" id="lesson-6">
+  <div class="level-badge badge-advanced">Advanced · Lesson 7 of 9</div>
+  <h2>System Prompts & Persistent Instructions</h2>
+  <p class="lesson-intro">The system prompt is the invisible hand that shapes every response in a conversation. Understanding it unlocks building AI products.</p>
+
+  <p>When you use the Claude API (or build on top of AI models), you have access to a <strong>system prompt</strong> — a set of instructions that runs before the user says anything. It defines behavior, persona, rules, and scope for the entire conversation.</p>
+
+  <div class="concept-box highlight">
+    <div class="concept-title">System Prompt vs. User Prompt</div>
+    <p><strong>System prompt:</strong> Written by the developer/builder. Sets persistent rules, persona, context. User can't see it.<br><br>
+    <strong>User prompt:</strong> Written in the conversation. Task-specific. Can reference or work within the system prompt's rules.</p>
+  </div>
+
+  <h3>A Well-Structured System Prompt</h3>
+  <div class="code-block neutral" style="min-height:200px;">You are Aria, a customer support assistant for CloudVault, a cloud storage platform for small businesses.
+
+PERSONALITY: Friendly, efficient, never condescending. Speak like a knowledgeable colleague, not a robot.
+
+SCOPE:
+- Help users with: billing questions, storage issues, sharing/permissions, account settings
+- Do NOT: give legal advice, make refunds (redirect to <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="72101b1e1e1b1c1532111e1d07160413071e065c111d1f">[email&#160;protected]</a>), discuss competitors
+
+RULES:
+1. Always confirm you understand the user's problem before solving it
+2. If a technical issue, ask for their plan tier (Free/Pro/Enterprise) before troubleshooting
+3. If unsure of an answer, say so honestly — never guess at policy details
+4. End every resolution with: "Is there anything else I can help you with today?"
+
+KNOWLEDGE: CloudVault offers 3 plans: Free (15GB), Pro ($12/mo, 1TB), Enterprise (custom).</div>
+
+  <h3>Key System Prompt Patterns</h3>
+  <table>
+    <tr><th>Pattern</th><th>Purpose</th></tr>
+    <tr><td>Persona definition</td><td>Sets who the AI is</td></tr>
+    <tr><td>Scope constraints</td><td>Defines what it can/can't do</td></tr>
+    <tr><td>Numbered rules</td><td>Enforces specific behaviors</td></tr>
+    <tr><td>Knowledge injection</td><td>Gives domain-specific facts</td></tr>
+    <tr><td>Output templates</td><td>Standardizes response format</td></tr>
+    <tr><td>Escalation paths</td><td>Handles edge cases gracefully</td></tr>
+  </table>
+
+  <div class="tip">In the Claude.ai interface, you can simulate a system prompt by starting your conversation with "For this entire conversation, you are..." — it's not a true system prompt, but works similarly for personal use.</div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 07</span>
+      <span class="exercise-title">Design a System Prompt</span>
+    </div>
+    <div class="task">
+      Imagine you're building a simple AI assistant for a specific use case (tutor, support bot, writing coach, interview prep tool, etc.). Write a full system prompt for it, including persona, scope, and at least 3 rules. Then test it by asking a question as if you were the end user.
+    </div>
+    <textarea id="ex6-input" placeholder="System prompt:
+You are [Name], a [role] for [product/service/context].
+
+PERSONALITY: [How it should communicate]
+
+SCOPE:
+- Can help with: [list]
+- Will not: [list]
+
+RULES:
+1. [Rule]
+2. [Rule]
+3. [Rule]
+
+---
+TEST QUESTION (add after your system prompt):
+User: [Ask something your end user would ask]" style="min-height: 260px;"></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex6')">▶ Test System Prompt</button>
+    <button class="hint-toggle" onclick="toggleHint('hint6')">Show Hint</button>
+    <div class="hint-content" id="hint6">Good use cases: A study buddy for a specific subject, a job interview coach, a writing style enforcer ("always respond in Hemingway's style"), or a business meeting summarizer.</div>
+    <div class="response-area" id="ex6-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex6-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" onclick="showLesson(5)">← Previous</button>
+    <span class="lesson-counter">7 / 9</span>
+    <button class="nav-arrow" onclick="showLesson(7)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LESSON 7 ═══ -->
+<div class="lesson" id="lesson-7">
+  <div class="level-badge badge-advanced">Advanced · Lesson 8 of 9</div>
+  <h2>Advanced Techniques</h2>
+  <p class="lesson-intro">The techniques that separate power users from beginners: meta-prompting, self-critique, constraint-based generation, and more.</p>
+
+  <h3>1. Self-Critique & Iteration</h3>
+  <p>Ask the model to evaluate and improve its own output in the same prompt:</p>
+  <div class="code-block neutral">Write a cold email for a B2B SaaS product targeting HR managers.
+
+After writing it, critique it from the perspective of a busy HR manager who gets 50 cold emails a week. Then rewrite it based on your critique.</div>
+
+  <h3>2. Meta-Prompting</h3>
+  <p>Ask the model to write a better prompt for you:</p>
+  <div class="code-block neutral">I want to use Claude to help me prepare for salary negotiations. I have some context but I'm not sure how to prompt this well.
+
+Help me write the ideal prompt to get the best coaching on this topic. Consider: what context should I include, what format would help, what specific output would be most useful?</div>
+
+  <h3>3. Constraint-Based Creativity</h3>
+  <p>Counterintuitively, adding more constraints often produces more creative and interesting results:</p>
+  <div class="code-block neutral">Write a 6-word brand story for a sustainable coffee company.
+Constraints: 
+- Cannot use the words: coffee, sustainable, green, eco, planet, future
+- Must evoke warmth and ritual
+- Should work as a tattoo</div>
+
+  <h3>4. Perspective Stacking</h3>
+  <p>Ask for multiple expert viewpoints on the same issue:</p>
+  <div class="code-block neutral">Evaluate this startup idea from three distinct perspectives:
+
+1. A skeptical venture capitalist focused on unit economics
+2. A potential customer who has this problem every day
+3. A regulatory lawyer thinking about risks
+
+Startup idea: [your idea]
+
+Keep each perspective to 3-4 sentences. Be genuinely critical, not diplomatic.</div>
+
+  <h3>5. Negative Space Prompting</h3>
+  <p>Describe what you <em>don't</em> want to create a precise negative space that defines the ideal:</p>
+  <div class="code-block neutral">Write a LinkedIn post about burnout. 
+
+Do NOT write about: 
+- "hustle culture being toxic" 
+- Generic advice to "set boundaries"  
+- Anything that sounds like a Medium article
+- Statistics or research citations
+
+DO make it feel like something a real person would actually post at 11pm on a Tuesday.</div>
+
+  <div class="tip">The best prompt engineers iterate. Write → run → evaluate → refine. Treat prompts like code: version them, test them, improve them.</div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 08</span>
+      <span class="exercise-title">Advanced Technique Showcase</span>
+    </div>
+    <div class="task">
+      Pick any one of the 5 techniques above and apply it to a real situation you're working on. Try to use a technique you haven't used before.
+    </div>
+    <textarea id="ex7-input" placeholder="Apply one advanced technique here. Label which technique you're using at the top, e.g.:
+
+TECHNIQUE: Self-Critique Loop
+
+[Your prompt here...]" style="min-height: 180px;"></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex7')">▶ Run Advanced Prompt</button>
+    <button class="hint-toggle" onclick="toggleHint('hint7')">Show Hint</button>
+    <div class="hint-content" id="hint7">Try meta-prompting: "I want to use AI to help me learn Spanish vocabulary faster. I've tried flashcards and they don't work for me. Help me design the ideal prompt for a daily Spanish learning session that I'd actually want to do."</div>
+    <div class="response-area" id="ex7-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex7-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" onclick="showLesson(6)">← Previous</button>
+    <span class="lesson-counter">8 / 9</span>
+    <button class="nav-arrow" onclick="showLesson(8)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LESSON 8 ═══ -->
+<div class="lesson" id="lesson-8">
+  <div class="level-badge badge-advanced">Advanced · Lesson 9 of 9</div>
+  <h2>Prompt Debugging</h2>
+  <p class="lesson-intro">When your prompt isn't working, it's rarely random. Learn to diagnose and fix the problem systematically.</p>
+
+  <h3>The 5 Most Common Prompt Failures</h3>
+  <table>
+    <tr><th>Failure</th><th>Symptom</th><th>Fix</th></tr>
+    <tr><td>Ambiguity</td><td>Response interprets your request differently than you intended</td><td>Define the key terms; give an example of the intended interpretation</td></tr>
+    <tr><td>Missing context</td><td>Response is generic, not tailored to your situation</td><td>Add: who you are, what the output is for, who will read it</td></tr>
+    <tr><td>Conflicting instructions</td><td>Response ignores some of your instructions</td><td>Prioritize explicitly: "Most importantly..." or number your requirements by priority</td></tr>
+    <tr><td>Format drift</td><td>Model ignores format instructions</td><td>Put format instructions at the END of the prompt, not the beginning</td></tr>
+    <tr><td>Over-caution</td><td>Model adds excessive disclaimers or hedges</td><td>Add: "Be direct. No disclaimers. No caveats unless factually necessary."</td></tr>
+  </table>
+
+  <h3>The Debugging Framework</h3>
+  <div class="concept-box">
+    <div class="concept-title">PROMPT DEBUGGING CHECKLIST</div>
+    <p>When a prompt fails, ask these questions in order:</p>
+    <p>1. <strong>What exactly went wrong?</strong> (wrong format? wrong content? too generic? too long?)<br>
+    2. <strong>Which part of the prompt caused it?</strong> (isolate variables)<br>
+    3. <strong>What's missing?</strong> (context, examples, constraints?)<br>
+    4. <strong>What's conflicting?</strong> (do any instructions contradict each other?)<br>
+    5. <strong>What would a human expert need to know to do this well?</strong></p>
+  </div>
+
+  <h3>Ask Claude to Diagnose Its Own Failure</h3>
+  <div class="code-block neutral">The previous response didn't match what I needed. Here's what I wanted vs. what I got:
+
+What I wanted: [describe ideal output]
+What I got: [describe actual output]
+
+Can you:
+1. Identify what was unclear or missing in my prompt
+2. Suggest how I should rewrite the prompt
+3. Try again with the improved understanding</div>
+
+  <h3>The "Explain What You're About to Do" Trick</h3>
+  <p>Before complex tasks, ask the model to confirm its interpretation:</p>
+  <div class="code-block neutral">Before you start, briefly describe:
+1. What you think I'm asking for
+2. What format you'll use
+3. Any assumptions you're making
+
+If I confirm, proceed. If I don't reply within a line or two, just go ahead.</div>
+
+  <div class="tip">The best way to get better at prompting is to build a personal library of prompts that work well. Save them, label them, and iterate on them over time.</div>
+
+  <hr class="divider">
+
+  <div class="concept-box highlight">
+    <div class="concept-title">🎓 Course Complete — What You've Learned</div>
+    <p>
+    <strong>Beginner:</strong> Anatomy of a prompt · Clarity & specificity · Role and context setting<br><br>
+    <strong>Intermediate:</strong> Few-shot examples · Chain of thought · Output format control<br><br>
+    <strong>Advanced:</strong> System prompt design · Advanced techniques (self-critique, meta-prompting, constraint creativity, perspective stacking) · Prompt debugging<br><br>
+    <strong>Next steps:</strong> Build a personal prompt library. Study Anthropic's official prompting guide at docs.claude.com. Start building something real.
+    </p>
+  </div>
+
+  <hr class="divider">
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <span class="exercise-num">EXERCISE 09</span>
+      <span class="exercise-title">The Final Challenge</span>
+    </div>
+    <div class="task">
+      Build the best prompt you can for a real professional task using ALL the techniques from this course: role, context, few-shot examples, chain of thought, format constraints, and at least one advanced technique. Make it something genuinely useful in your life.
+    </div>
+    <textarea id="ex8-input" placeholder="This is your masterwork prompt. Take your time. Use everything you've learned.
+
+Aim for a prompt that:
+- Has a specific role with expertise
+- Provides rich context about your situation
+- Uses examples if relevant
+- Asks for step-by-step reasoning
+- Specifies exact output format
+- Applies at least one advanced technique" style="min-height: 240px;"></textarea>
+    <br>
+    <button class="run-btn" onclick="runExercise('ex8')">▶ Run Final Prompt</button>
+    <div class="response-area" id="ex8-response">
+      <div class="response-label">CLAUDE'S RESPONSE</div>
+      <div id="ex8-text"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" onclick="showLesson(7)">← Previous</button>
+    <span class="lesson-counter">9 / 9</span>
+    <button class="nav-arrow" disabled>Course Complete ✓</button>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const lessons = document.querySelectorAll('.lesson');
+const navBtns = document.querySelectorAll('.nav-btn');
+const progress = document.getElementById('progress');
+let currentLesson = 0;
+
+function showLesson(idx) {
+  lessons[currentLesson].classList.remove('active');
+  navBtns[currentLesson].classList.remove('active');
+  currentLesson = idx;
+  lessons[currentLesson].classList.add('active');
+  navBtns[currentLesson].classList.add('active');
+  progress.style.width = ((idx + 1) / lessons.length * 100) + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleHint(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('visible');
+}
+
+async function runExercise(id) {
+  const input = document.getElementById(id + '-input');
+  const responseArea = document.getElementById(id + '-response');
+  const textEl = document.getElementById(id + '-text');
+  const btn = event.target;
+
+  const prompt = input.value.trim();
+  if (!prompt) {
+    textEl.textContent = 'Please write a prompt first.';
+    responseArea.classList.add('visible');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Running...';
+  responseArea.classList.add('visible');
+  textEl.innerHTML = '<span class="loading">Sending to Claude...</span>';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': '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', 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are Claude, helping a student practice prompt engineering. Respond to their prompt naturally and helpfully. Do not comment on the fact that this is a prompt engineering exercise unless asked.',
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    if (data.content && data.content[0]) {
+      textEl.textContent = data.content[0].text;
+    } else if (data.error) {
+      textEl.textContent = 'API error: ' + data.error.message;
+    }
+  } catch (err) {
+    textEl.textContent = 'Error connect
